@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lấy mã
+        uses: actions/checkout@v4
+
+      - name: Cài JDK 17 và cache Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: chạy tets
+        working-directory: app
+        run: |
+          chmod +x gradlew
+          ./gradlew test --no-daemon
+
+      - name: Build jar
+        working-directory: app
+        run: ./gradlew bootJar --no-daemon
+
+      - name: Lưu jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: app/build/libs/app.jar
